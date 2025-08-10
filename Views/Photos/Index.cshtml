@@ -1,0 +1,155 @@
+﻿@model IEnumerable<MariagePhotos.Models.Photo>
+@{
+    ViewData["Title"] = "Galerie Photos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-4">
+    <!-- En-tête de la galerie -->
+    <div class="text-center mb-5 animate-slide-up">
+        <h1 class="title-wedding float-animation">
+            <i class="fas fa-camera-retro icon-wedding"></i>
+            Galerie Photos
+        </h1>
+        <p class="subtitle-wedding">
+            Revivez les plus beaux moments de notre union
+        </p>
+
+        <!-- Messages de succès -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-wedding alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+    </div>
+
+    <!-- Barre de recherche et actions - VERSION MOBILE CORRIGÉE -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <div class="card-wedding p-4 animate-slide-up">
+                <form method="get" asp-action="Index" class="d-flex flex-column flex-md-row gap-3 search-form-mobile">
+                    <div class="flex-grow-1">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text"
+                                   name="search"
+                                   class="form-control"
+                                   placeholder="Rechercher par titre..."
+                                   value="@ViewBag.SearchQuery" />
+                        </div>
+                    </div>
+                    <div class="btn-group-mobile d-flex gap-2 flex-column flex-md-row">
+                        <button class="btn btn-outline-wedding" type="submit">
+                            <i class="fas fa-search me-1"></i> Rechercher
+                        </button>
+                        <a asp-action="Create" class="btn btn-wedding">
+                            <i class="fas fa-plus me-1"></i> Ajouter
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Galerie de photos -->
+    @if (Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var photo in Model)
+            {
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <div class="card-wedding h-100 photo-card-container">
+                        <!-- Image avec overlay amélioré -->
+                        <div class="photo-card" data-bs-toggle="modal" data-bs-target="#photoModal@(photo.Id)">
+                            <img src="~/uploads/@photo.NomFichier"
+                                 alt="@photo.Titre"
+                                 class="object-fit-cover"
+                                 loading="lazy" />
+
+                            <div class="photo-overlay">
+                                <div class="photo-overlay-content">
+                                    <i class="fas fa-expand"></i>
+                                    <p class="mb-0 fw-bold">Voir en grand</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contenu de la carte -->
+                        <div class="card-body p-3">
+                            <h5 class="card-title text-truncate">
+                                <i class="fas fa-heart text-danger me-2"></i>@photo.Titre
+                            </h5>
+                            <p class="card-text text-muted small">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                @photo.DateUpload.ToString("dd/MM/yyyy à HH:mm")
+                            </p>
+
+                            <!-- Actions -->
+                            <div class="action-buttons">
+                                <a asp-action="Details" asp-route-id="@photo.Id"
+                                   class="btn btn-sm btn-outline-wedding">
+                                    <i class="fas fa-eye me-1"></i> Détails
+                                </a>
+                                <form method="post" asp-action="Delete" asp-route-id="@photo.Id"
+                                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette photo ?');"
+                                      class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal pour affichage en grand -->
+                <div class="modal fade" id="photoModal@(photo.Id)" tabindex="-1">
+                    <div class="modal-dialog modal-xl modal-dialog-centered">
+                        <div class="modal-content modal-content-wedding">
+                            <div class="modal-header modal-header-wedding">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-heart text-danger me-2"></i>@photo.Titre
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center p-2">
+                                <img src="~/uploads/@photo.NomFichier"
+                                     alt="@photo.Titre"
+                                     class="img-fluid object-fit-contain"
+                                     style="max-height: 75vh;" />
+                            </div>
+                            <div class="modal-footer justify-content-center border-0">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar-alt me-1"></i>
+                                    @photo.DateUpload.ToString("dd MMMM yyyy à HH:mm", new System.Globalization.CultureInfo("fr-FR"))
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- État vide CORRIGÉ pour mobile -->
+        <div class="empty-state animate-fade-scale">
+            <div class="card-wedding p-4 mx-auto" style="max-width: 500px;">
+                <div class="text-center">
+                    <i class="fas fa-camera-retro mb-3"></i>
+                    <h3 class="mb-3">Aucune photo pour le moment</h3>
+                    <p class="text-muted mb-4">
+                        Soyez le premier à immortaliser ce moment magique !
+                    </p>
+                    <a asp-action="Create" class="btn btn-wedding">
+                        <i class="fas fa-plus me-2"></i> Ajouter la première photo
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

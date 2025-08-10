@@ -1,0 +1,270 @@
+﻿@{
+    ViewData["Title"] = "Ajouter une photo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <!-- En-tête -->
+            <div class="text-center mb-4">
+                <h1 class="title-wedding float-animation">
+                    <i class="fas fa-camera-retro"></i>
+                    Ajouter une photo
+                </h1>
+                <p class="subtitle-wedding">
+                    Partagez un beau souvenir de cette journée magique
+                </p>
+            </div>
+
+            <!-- Formulaire -->
+            <div class="card-wedding p-4 p-md-5">
+                <form asp-action="Create" method="post" enctype="multipart/form-data" id="photoForm">
+
+                    <!-- Titre -->
+                    <div class="mb-4">
+                        <label for="titre" class="form-label fw-bold mb-3">
+                            <i class="fas fa-pen-fancy text-primary me-2"></i>
+                            Titre de la photo
+                        </label>
+                        <input type="text"
+                               id="titre"
+                               name="titre"
+                               class="form-control form-control-wedding"
+                               placeholder="Ex: Échange des alliances, Premier danse, Famille..."
+                               maxlength="100"
+                               required />
+                        <div class="form-text text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Donnez un titre évocateur à votre photo
+                        </div>
+                        <div class="text-danger">
+                            @Html.ValidationMessage("Titre")
+                        </div>
+                    </div>
+
+                    <!-- Zone d'upload -->
+                    <div class="mb-4">
+                        <label for="fichier" class="form-label fw-bold mb-3">
+                            <i class="fas fa-image text-primary me-2"></i>
+                            Choisir une photo
+                        </label>
+
+                        <!-- Zone de drop -->
+                        <div class="upload-zone position-relative"
+                             onclick="document.getElementById('fichier').click();"
+                             ondrop="dropHandler(event);"
+                             ondragover="dragOverHandler(event);"
+                             ondragleave="dragLeaveHandler(event);">
+
+                            <!-- Contenu par défaut -->
+                            <div id="upload-default" class="text-center p-4 p-md-5">
+                                <div class="upload-icon mb-3">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <h5 class="mb-3">Cliquez ici ou glissez votre photo</h5>
+                                <p class="text-muted mb-2">
+                                    <i class="fas fa-file-image me-2"></i>
+                                    JPG, JPEG, PNG, GIF acceptés
+                                </p>
+                                <small class="text-muted">
+                                    <i class="fas fa-weight-hanging me-1"></i>
+                                    Taille maximale : 10 MB
+                                </small>
+                            </div>
+
+                            <!-- Aperçu du fichier -->
+                            <div id="upload-preview" class="d-none text-center p-3">
+                                <div class="mb-3">
+                                    <i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
+                                </div>
+                                <h5 class="text-success mb-2">Photo sélectionnée !</h5>
+                                <div id="file-info" class="mb-3">
+                                    <p id="file-name" class="fw-bold mb-1"></p>
+                                    <small id="file-size" class="text-muted"></small>
+                                </div>
+                                <img id="image-preview" class="img-fluid rounded" style="max-height: 200px;" />
+                                <div class="mt-3">
+                                    <button type="button" class="btn btn-sm btn-outline-wedding"
+                                            onclick="resetUpload()">
+                                        <i class="fas fa-redo"></i> Changer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input type="file"
+                               id="fichier"
+                               name="fichier"
+                               accept="image/*"
+                               class="d-none"
+                               onchange="handleFileSelect(this)"
+                               required />
+
+                        <div class="text-danger mt-2">
+                            @Html.ValidationMessage("fichier")
+                        </div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-grid gap-3">
+                        <button type="submit" class="btn btn-wedding btn-lg" id="submitBtn">
+                            <i class="fas fa-upload me-2"></i>
+                            <span id="submitText">Ajouter la photo</span>
+                            <div class="spinner-border spinner-border-sm ms-2 d-none" id="submitSpinner"></div>
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-wedding btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Retour à la galerie
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Variables globales
+        let selectedFile = null;
+
+        // Gestion du changement de fichier
+        function handleFileSelect(input) {
+            const file = input.files[0];
+            if (file) {
+                selectedFile = file;
+                showFilePreview(file);
+            }
+        }
+
+        // Afficher l'aperçu du fichier
+        function showFilePreview(file) {
+            // Vérifications
+            if (!isValidFile(file)) {
+                resetUpload();
+                return;
+            }
+
+            // Masquer la zone par défaut
+            document.getElementById('upload-default').classList.add('d-none');
+            document.getElementById('upload-preview').classList.remove('d-none');
+
+            // Informations du fichier
+            document.getElementById('file-name').textContent = file.name;
+            document.getElementById('file-size').textContent = formatFileSize(file.size);
+
+            // Aperçu de l'image
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('image-preview').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Valider le fichier
+        function isValidFile(file) {
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            const maxSize = 10 * 1024 * 1024; // 10MB
+
+            if (!allowedTypes.includes(file.type)) {
+                alert('⚠️ Format non supporté. Utilisez JPG, PNG ou GIF.');
+                return false;
+            }
+
+            if (file.size > maxSize) {
+                alert('⚠️ Le fichier est trop volumineux (max 10MB).');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Formater la taille du fichier
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Réinitialiser l'upload
+        function resetUpload() {
+            document.getElementById('fichier').value = '';
+            document.getElementById('upload-default').classList.remove('d-none');
+            document.getElementById('upload-preview').classList.add('d-none');
+            selectedFile = null;
+        }
+
+        // Gestion du drag & drop
+        function dragOverHandler(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('dragover');
+        }
+
+        function dragLeaveHandler(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+        }
+
+        function dropHandler(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('dragover');
+
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fichier').files = files;
+                handleFileSelect(document.getElementById('fichier'));
+            }
+        }
+
+        // Gestion de la soumission du formulaire
+        document.getElementById('photoForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            const submitText = document.getElementById('submitText');
+            const submitSpinner = document.getElementById('submitSpinner');
+
+            // Désactiver le bouton et afficher le spinner
+            submitBtn.disabled = true;
+            submitText.textContent = 'Upload en cours...';
+            submitSpinner.classList.remove('d-none');
+        });
+
+        // Validation côté client
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('photoForm');
+            const titre = document.getElementById('titre');
+            const fichier = document.getElementById('fichier');
+
+            form.addEventListener('submit', function(e) {
+                let valid = true;
+
+                // Vérifier le titre
+                if (!titre.value.trim()) {
+                    alert('⚠️ Veuillez saisir un titre pour la photo.');
+                    titre.focus();
+                    valid = false;
+                }
+
+                // Vérifier le fichier
+                if (!fichier.files.length) {
+                    alert('⚠️ Veuillez sélectionner une photo.');
+                    valid = false;
+                }
+
+                if (!valid) {
+                    e.preventDefault();
+                    // Réactiver le bouton
+                    const submitBtn = document.getElementById('submitBtn');
+                    const submitText = document.getElementById('submitText');
+                    const submitSpinner = document.getElementById('submitSpinner');
+
+                    submitBtn.disabled = false;
+                    submitText.textContent = 'Ajouter la photo';
+                    submitSpinner.classList.add('d-none');
+                }
+            });
+        });
+    </script>
+}

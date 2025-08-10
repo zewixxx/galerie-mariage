@@ -1,0 +1,237 @@
+﻿@model MariagePhotos.Models.Photo
+@{
+    ViewData["Title"] = "Détails - " + Model.Titre;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Extraire l'extension manuellement
+    string fileExtension = "";
+    if (!string.IsNullOrEmpty(Model.NomFichier))
+    {
+        int lastDot = Model.NomFichier.LastIndexOf('.');
+        if (lastDot >= 0)
+        {
+            fileExtension = Model.NomFichier.Substring(lastDot);
+        }
+    }
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+
+            <!-- En-tête -->
+            <div class="text-center mb-4">
+                <h1 class="title-wedding float-animation">
+                    <i class="fas fa-heart text-danger"></i>
+                    @Model.Titre
+                </h1>
+                <p class="subtitle-wedding">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    Ajoutée le @Model.DateUpload.ToString("dd MMMM yyyy à HH:mm", new System.Globalization.CultureInfo("fr-FR"))
+                </p>
+            </div>
+
+            <!-- Carte de la photo -->
+            <div class="card-wedding overflow-hidden mb-4">
+
+                <!-- Image principale -->
+                <div class="position-relative">
+                    <img src="~/uploads/@Model.NomFichier"
+                         alt="@Model.Titre"
+                         class="img-fluid w-100 photo-detail"
+                         id="mainPhoto" />
+
+                    <!-- Overlay avec actions -->
+                    <div class="photo-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
+                        <div class="d-flex gap-3">
+                            <button class="btn btn-wedding" onclick="openFullscreen()">
+                                <i class="fas fa-expand"></i> Plein écran
+                            </button>
+                            <button class="btn btn-outline-wedding" onclick="downloadPhoto()">
+                                <i class="fas fa-download"></i> Télécharger
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations de la photo -->
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <i class="fas fa-tag text-primary me-2"></i>
+                                <span class="fw-bold">Titre :</span>
+                                <span class="ms-2">@Model.Titre</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <i class="fas fa-calendar-plus text-primary me-2"></i>
+                                <span class="fw-bold">Ajoutée le :</span>
+                                <span class="ms-2">@Model.DateUpload.ToString("dd/MM/yyyy")</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <i class="fas fa-clock text-primary me-2"></i>
+                                <span class="fw-bold">Heure :</span>
+                                <span class="ms-2">@Model.DateUpload.ToString("HH:mm")</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <i class="fas fa-file-image text-primary me-2"></i>
+                                <span class="fw-bold">Fichier :</span>
+                                <span class="ms-2 text-truncate">@Model.NomFichier</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                <a asp-action="Index" class="btn btn-outline-wedding btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Retour à la galerie
+                </a>
+                <button class="btn btn-wedding btn-lg" onclick="sharePhoto()">
+                    <i class="fas fa-share-alt me-2"></i>
+                    Partager
+                </button>
+                <form method="post" asp-action="Delete" asp-route-id="@Model.Id"
+                      onsubmit="return confirmDelete();" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-lg">
+                        <i class="fas fa-trash-alt me-2"></i>
+                        Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-content-wedding">
+            <div class="modal-header modal-header-wedding">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <div class="mb-3">
+                    <i class="fas fa-trash-alt text-danger" style="font-size: 3rem;"></i>
+                </div>
+                <h5 class="mb-3">Êtes-vous sûr ?</h5>
+                <p class="text-muted">
+                    Cette action supprimera définitivement la photo
+                    <strong>"@Model.Titre"</strong> et ne pourra pas être annulée.
+                </p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-outline-wedding" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Annuler
+                </button>
+                <button type="button" class="btn btn-danger" onclick="proceedDelete()">
+                    <i class="fas fa-trash-alt me-2"></i>Supprimer définitivement
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let deleteForm = null;
+
+        // Variables côté serveur
+        const photoData = {
+            titre: '@Model.Titre.Replace("\"", "\\\"").Replace("'", "\\'").Replace("\n", "\\n").Replace("\r", "\\r")',
+            nomFichier: '@Model.NomFichier',
+            extension: '@fileExtension'
+        };
+
+        function confirmDelete() {
+            event.preventDefault();
+            deleteForm = event.target;
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+            return false;
+        }
+
+        function proceedDelete() {
+            if (deleteForm) {
+                deleteForm.submit();
+            }
+        }
+
+        function openFullscreen() {
+            const photo = document.getElementById('mainPhoto');
+            const fullscreenDiv = document.createElement('div');
+            fullscreenDiv.className = 'fullscreen-photo';
+            fullscreenDiv.innerHTML = '<img src="' + photo.src + '" alt="' + photoData.titre + '" />';
+
+            fullscreenDiv.onclick = function() {
+                document.body.removeChild(fullscreenDiv);
+            };
+
+            document.addEventListener('keydown', function escapeHandler(e) {
+                if (e.key === 'Escape') {
+                    if (document.body.contains(fullscreenDiv)) {
+                        document.body.removeChild(fullscreenDiv);
+                    }
+                    document.removeEventListener('keydown', escapeHandler);
+                }
+            });
+
+            document.body.appendChild(fullscreenDiv);
+        }
+
+        function downloadPhoto() {
+            const link = document.createElement('a');
+            link.href = '/uploads/' + photoData.nomFichier;
+            link.download = photoData.titre + photoData.extension;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function sharePhoto() {
+            if (navigator.share) {
+                navigator.share({
+                    title: photoData.titre,
+                    text: 'Regardez cette belle photo de notre mariage !',
+                    url: window.location.href
+                });
+            } else {
+                const textArea = document.createElement('textarea');
+                textArea.value = window.location.href;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('✅ Lien copié !');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('.card-wedding, .btn');
+            elements.forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+
+                setTimeout(() => {
+                    el.style.transition = 'all 0.6s ease';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+}

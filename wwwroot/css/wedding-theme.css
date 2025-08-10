@@ -1,0 +1,722 @@
+﻿/* Variables CSS globales */
+:root {
+    --primary-color: #e8b4b8;
+    --secondary-color: #f5e6e8;
+    --accent-color: #d4a574;
+    --text-dark: #5a5a5a;
+    --text-light: #8a8a8a;
+    --white: #ffffff;
+    --cream: #faf8f5;
+    --gradient-bg: linear-gradient(135deg, #faf8f5 0%, #f5e6e8 100%);
+    --shadow-light: 0 4px 15px rgba(0,0,0,0.1);
+    --shadow-medium: 0 8px 25px rgba(0,0,0,0.15);
+    --shadow-heavy: 0 15px 35px rgba(0,0,0,0.2);
+    --border-radius: 20px;
+    --transition: all 0.3s ease;
+}
+
+/* Reset et base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--gradient-bg);
+    color: var(--text-dark);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--cream);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 4px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-color);
+    }
+
+/* Sélection de texte */
+::selection {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* ===== NAVBAR ===== */
+.navbar-custom {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    box-shadow: var(--shadow-light);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--secondary-color);
+    transition: var(--transition);
+    z-index: 1050;
+}
+
+.navbar-brand {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    color: var(--primary-color) !important;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+    .navbar-brand:hover {
+        transform: scale(1.05);
+    }
+
+.navbar-toggler {
+    border: none;
+    padding: 4px 8px;
+    box-shadow: none !important;
+}
+
+.navbar-nav .nav-link {
+    color: var(--text-dark) !important;
+    font-weight: 500;
+    margin: 0 10px;
+    padding: 10px 15px !important;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    position: relative;
+}
+
+    .navbar-nav .nav-link:hover {
+        background: var(--secondary-color);
+        color: var(--primary-color) !important;
+        transform: translateY(-2px);
+    }
+
+    .navbar-nav .nav-link.active {
+        background: var(--primary-color);
+        color: white !important;
+        box-shadow: var(--shadow-light);
+    }
+
+/* ===== BOUTONS ===== */
+.btn {
+    border-radius: 25px;
+    font-weight: 500;
+    transition: var(--transition);
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-wedding {
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    color: white;
+    padding: 12px 25px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(232, 180, 184, 0.3);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+    .btn-wedding:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(232, 180, 184, 0.5);
+        color: white;
+    }
+
+.btn-outline-wedding {
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    background: transparent;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+    .btn-outline-wedding:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+        border-color: var(--primary-color);
+    }
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+}
+
+/* ===== CARTES ===== */
+.card-wedding {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border: none;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+    transition: var(--transition);
+    overflow: hidden;
+    height: 100%;
+}
+
+    .card-wedding:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-heavy);
+    }
+
+/* ===== GALERIE PHOTOS ===== */
+.photo-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--border-radius);
+    height: 250px;
+    cursor: pointer;
+}
+
+    .photo-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .photo-card:hover img {
+        transform: scale(1.1);
+    }
+
+/* Overlay amélioré */
+.photo-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(232, 180, 184, 0.8), rgba(212, 165, 116, 0.8));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    backdrop-filter: blur(2px);
+}
+
+.photo-card:hover .photo-overlay {
+    opacity: 1;
+}
+
+.photo-overlay-content {
+    text-align: center;
+    color: white;
+    transform: translateY(20px);
+    transition: transform 0.4s ease;
+}
+
+.photo-card:hover .photo-overlay-content {
+    transform: translateY(0);
+}
+
+.photo-overlay i {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    animation: pulse 2s infinite;
+}
+
+/* ===== FORMULAIRES ET INPUT GROUP - CORRIGÉ ===== */
+.form-control,
+.form-control-wedding {
+    border: 2px solid var(--secondary-color);
+    border-radius: 15px;
+    padding: 12px 18px;
+    font-size: 1rem;
+    transition: var(--transition);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+    .form-control:focus,
+    .form-control-wedding:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(232, 180, 184, 0.25);
+        background: white;
+    }
+
+/* FIX pour l'input group */
+.input-group {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--shadow-light);
+}
+
+.input-group-text {
+    border: 2px solid var(--secondary-color);
+    background: rgba(255, 255, 255, 0.9);
+    border-right: none;
+    border-radius: 15px 0 0 15px;
+    color: var(--text-light);
+}
+
+.input-group .form-control {
+    border-left: none;
+    border-radius: 0 15px 15px 0;
+    border: 2px solid var(--secondary-color);
+    border-left: none;
+}
+
+.input-group:focus-within .input-group-text {
+    border-color: var(--primary-color);
+    background: white;
+}
+
+.input-group:focus-within .form-control {
+    border-color: var(--primary-color);
+}
+
+/* ===== TITRES ===== */
+.title-wedding {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    color: var(--primary-color);
+    text-align: center;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.subtitle-wedding {
+    color: var(--text-light);
+    text-align: center;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    margin-bottom: 2rem;
+}
+
+/* ===== FOOTER ===== */
+.footer-wedding {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    padding: 2rem 0;
+    margin-top: 4rem;
+    border-top: 1px solid var(--secondary-color);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease-out;
+}
+
+.float-animation {
+    animation: float 3s ease-in-out infinite;
+}
+
+.animate-slide-up {
+    animation: slideInUp 0.6s ease-out;
+}
+
+/* ===== UPLOAD ZONE ===== */
+.upload-zone {
+    border: 3px dashed var(--primary-color);
+    border-radius: var(--border-radius);
+    background: rgba(248, 248, 248, 0.8);
+    cursor: pointer;
+    transition: var(--transition);
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+    .upload-zone:hover {
+        background: rgba(232, 180, 184, 0.1);
+        border-color: var(--accent-color);
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-medium);
+    }
+
+    .upload-zone.dragover {
+        background: rgba(232, 180, 184, 0.2);
+        border-color: var(--accent-color);
+        border-style: solid;
+        transform: scale(1.02);
+    }
+
+.upload-icon {
+    font-size: clamp(3rem, 8vw, 5rem);
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+    animation: pulse 3s infinite;
+}
+
+/* ===== MODAL ===== */
+.modal-content-wedding {
+    border: none;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-heavy);
+    overflow: hidden;
+}
+
+.modal-header-wedding {
+    background: var(--gradient-bg);
+    border-bottom: 1px solid var(--secondary-color);
+}
+
+/* ===== ALERTES ===== */
+.alert-wedding {
+    background: linear-gradient(45deg, var(--secondary-color), var(--cream));
+    border: 1px solid var(--primary-color);
+    color: var(--text-dark);
+    border-radius: 15px;
+    padding: 1rem 1.5rem;
+    animation: slideInUp 0.5s ease-out;
+}
+
+/* ===== LOADING ===== */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(250, 248, 245, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    backdrop-filter: blur(5px);
+}
+
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid var(--secondary-color);
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* ===== ÉTATS VIDES - CORRIGÉ ===== */
+.empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+    .empty-state i {
+        font-size: clamp(3rem, 8vw, 5rem);
+        color: var(--primary-color);
+        margin-bottom: 1.5rem;
+        opacity: 0.7;
+    }
+
+    .empty-state h3 {
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state .btn {
+        font-size: clamp(0.8rem, 2vw, 0.9rem);
+        padding: clamp(8px, 2vw, 12px) clamp(16px, 4vw, 25px);
+    }
+
+/* ===== UTILITAIRES ===== */
+.object-fit-cover {
+    object-fit: cover !important;
+}
+
+.object-fit-contain {
+    object-fit: contain !important;
+}
+
+.text-gradient {
+    background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.shadow-wedding {
+    box-shadow: var(--shadow-light) !important;
+}
+
+.border-wedding {
+    border: 2px solid var(--primary-color) !important;
+}
+
+/* ===== RESPONSIVE MOBILE-FIRST ===== */
+@media (max-width: 575.98px) {
+    .container-fluid {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .navbar-nav .nav-link {
+        margin: 5px 0;
+        text-align: center;
+        padding: 8px 12px !important;
+    }
+
+    /* FIX pour les boutons sur mobile */
+    .btn-wedding, .btn-outline-wedding {
+        padding: 8px 16px;
+        font-size: 0.8rem;
+        width: auto;
+        margin-bottom: 0.5rem;
+        min-width: auto;
+    }
+
+    /* FIX pour la barre de recherche mobile */
+    .search-form-mobile {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+        .search-form-mobile .input-group {
+            width: 100%;
+        }
+
+        .search-form-mobile .btn-group-mobile {
+            display: flex;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+            .search-form-mobile .btn-group-mobile .btn {
+                flex: 1;
+                text-align: center;
+                justify-content: center;
+            }
+
+    .photo-card {
+        height: 200px;
+    }
+
+    .photo-overlay {
+        opacity: 0.9;
+    }
+
+    .upload-zone {
+        min-height: 150px;
+        padding: 1rem;
+    }
+
+    .modal-dialog {
+        margin: 10px;
+    }
+
+    /* FIX pour l'état vide */
+    .empty-state .card-wedding {
+        max-width: 100% !important;
+        margin: 0 10px;
+    }
+
+    .card-body {
+        padding: 1.5rem !important;
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .photo-card {
+        height: 220px;
+    }
+
+    .upload-zone {
+        min-height: 200px;
+    }
+
+    .btn-wedding, .btn-outline-wedding {
+        padding: 10px 20px;
+        font-size: 0.85rem;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .photo-card {
+        height: 240px;
+    }
+
+    .btn-wedding, .btn-outline-wedding {
+        padding: 11px 22px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .photo-card {
+        height: 260px;
+    }
+
+    .navbar-nav .nav-link {
+        margin: 0 15px;
+    }
+
+    .btn-wedding, .btn-outline-wedding {
+        padding: 12px 25px;
+        font-size: 0.9rem;
+    }
+}
+
+/* ===== ACCESSIBILITÉ ===== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.btn:focus,
+.form-control:focus {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+/* ===== PRINT ===== */
+@media print {
+    .navbar-custom,
+    .footer-wedding,
+    .btn,
+    .photo-overlay {
+        display: none !important;
+    }
+
+    .card-wedding {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+    }
+
+    body {
+        background: white !important;
+    }
+}
+
+/* ===== FIXES SPÉCIFIQUES ===== */
+.card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.card-title {
+    font-size: clamp(1rem, 2.5vw, 1.1rem);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.card-text {
+    flex-grow: 1;
+    margin-bottom: 1rem;
+    font-size: clamp(0.8rem, 2vw, 0.9rem);
+}
+
+/* Amélioration des boutons d'action */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Hover sur les cartes de photos */
+.photo-card-container {
+    transition: var(--transition);
+}
+
+    .photo-card-container:hover {
+        transform: translateY(-5px);
+    }
+
+/* Style pour les icônes */
+.icon-wedding {
+    color: var(--primary-color);
+    margin-right: 0.5rem;
+}
+
+/* Animation d'entrée pour les cartes */
+.card-wedding {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+    .card-wedding:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .card-wedding:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .card-wedding:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .card-wedding:nth-child(4) {
+        animation-delay: 0.4s;
+    }
